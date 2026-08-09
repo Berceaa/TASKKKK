@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mafia Recruitment System - FiveM</title>
+    <style>
+        /* BASE & GTA V STYLING */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background-color: #0b0e14;
+            background-image: radial-gradient(at top, #1a2332 0%, #050505 80%);
+            font-family: 'Pricedown', 'Arial Black', sans-serif, fantasy;
+            color: #ffffff;
+        }
+
+        /* LOGO PERMANENT */
+        #mafia-logo {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 120px;
+            height: auto;
+            z-index: 9999;
+            filter: drop-shadow(0 0 10px rgba(0,0,0,0.8));
+        }
+
+        /* CONTAINERS */
+        .card-container {
+            background: rgba(18, 16, 14, 0.9);
+            border: 2px solid #5aed9c;
+            box-shadow: 0 0 20px rgba(90, 237, 156, 0.2);
+            border-radius: 8px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .active {
+            display: flex !important;
+        }
+
+        h1 {
+            font-size: 26px;
+            color: #5aed9c;
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h2 {
+            font-size: 14px;
+            color: #a8a8a8;
+            margin: 0 0 20px 0;
+            font-family: sans-serif;
+        }
+
+        /* FORM / INPUTS */
+        input[type="text"], input[type="password"] {
+            width: 80%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #1a1a1a;
+            border: 1px solid #5aed9c;
+            color: #fff;
+            border-radius: 4px;
+            font-family: sans-serif;
+            text-align: center;
+        }
+
+        button {
+            background: #5aed9c;
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 15px;
+            transition: 0.2s;
+            text-transform: uppercase;
+        }
+
+        button:hover {
+            background: #49bf7e;
+            box-shadow: 0 0 10px rgba(90, 237, 156, 0.5);
+        }
+
+        .btn-complete {
+            background: #e0a96d;
+            color: #000;
+        }
+        .btn-complete:hover {
+            background: #c89255;
+        }
+
+        /* LEVEL SELECTOR */
+        .level-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .level-btn {
+            background: #262626;
+            color: #fff;
+            border: 1px solid #444;
+            padding: 20px;
+            border-radius: 6px;
+            font-size: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            font-family: sans-serif;
+            transition: 0.3s;
+        }
+
+        .level-btn.unlocked {
+            border-color: #5aed9c;
+            color: #5aed9c;
+            cursor: pointer;
+        }
+
+        .level-btn.unlocked:hover {
+            background: #333;
+            box-shadow: 0 0 10px rgba(90, 237, 156, 0.3);
+        }
+
+        .level-btn.locked {
+            opacity: 0.3;
+            cursor: not-allowed;
+            border-color: #555;
+            color: #888;
+        }
+
+        .level-btn.completed {
+            border-color: #4a90e2;
+            color: #4a90e2;
+        }
+
+        /* PASUL 1: IMAGE PLACEHOLDER */
+        .image-box {
+            width: 100%;
+            max-height: 300px;
+            border: 2px dashed #5aed9c;
+            margin: 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .image-box img {
+            width: 100%;
+            height: auto;
+            object-fit: contain;
+        }
+
+        /* PASUL 2: HEX TEXT */
+        .hex-container {
+            background: #000;
+            color: #00ff00;
+            font-family: monospace;
+            padding: 15px;
+            border-radius: 4px;
+            word-break: break-all;
+            border: 1px solid #00ff00;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+
+        /* PASUL 3: MINIGAME STYLING */
+        #codeWrapper {
+            padding: 4px;
+            display: flex;
+            width: max-content;
+            margin: 15px 0;
+        }
+
+        .elementbg {
+            background: #262626;
+            border-radius: 4px;
+        }
+
+        .codeCharacter {
+            background: white;
+            color: #000;
+            margin: 4px;
+            width: 24px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 2px;
+            border-bottom: 2px solid #a8a8a8;
+            font-family: sans-serif;
+            font-weight: bold;
+        }
+
+        #timer {
+            width: 250px;
+            margin: 16px 0;
+        }
+
+        #timerWrapper {
+            display: flex;
+            align-items: center;
+        }
+
+        #timeLeft {
+            color: white;
+            padding: 4px;
+            margin-left: 4px;
+            font-weight: 100;
+            font-size: 12px;
+            font-family: sans-serif;
+        }
+
+        .correct { background: #5aed9c; border-bottom: 2px solid #49bf7e; }
+        .incorrect { background: #db536c; border-bottom: 2px solid #ad4054; }
+        .failedText { color: #db536c; }
+        .successText { color: #5aed9c; }
+
+        /* PROMPT SUCCESS MINIGAME */
+        .prompt-box {
+            background: rgba(90, 237, 156, 0.1);
+            border: 1px solid #5aed9c;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 15px;
+            display: none;
+            color: #fff;
+            font-family: sans-serif;
+            font-size: 14px;
+        }
+
+        .nav-back {
+            background: transparent;
+            border: 1px solid #a8a8a8;
+            color: #a8a8a8;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        .nav-back:hover {
+            background: #a8a8a8;
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGO PERMANENT -->
+    <img id="mafia-logo" src="logo.png" alt="Mafia Logo" onerror="this.style.display='none'">
+
+    <!-- INTERFAȚA 0: LOGIN -->
+    <div id="login-screen" class="card-container active">
+        <h1>Autentificare System</h1>
+        <h2>Acreditează-te pentru a primi sarcinile</h2>
+        <input type="text" id="username" placeholder="Username">
+        <input type="password" id="password" placeholder="Parola">
+        <p id="login-error" style="color: #db536c; font-family: sans-serif; font-size: 12px; display: none;">Acreditative incorecte!</p>
+        <button onclick="login()">Accesează Portalul</button>
+    </div>
+
+    <!-- INTERFAȚA MAIN: LEVEL SELECTOR -->
+    <div id="dashboard-screen" class="card-container">
+        <h1>Meniu Misiuni</h1>
+        <h2>Completează pașii în ordine</h2>
+        <div class="level-grid">
+            <div id="btn-step-1" class="level-btn unlocked" onclick="openStep(1)">
+                <span>PASUL 1</span>
+                <small id="status-step-1">Locație</small>
+            </div>
+            <div id="btn-step-2" class="level-btn locked" onclick="openStep(2)">
+                <span>PASUL 2 🔒</span>
+                <small id="status-step-2">Decodificare</small>
+            </div>
+            <div id="btn-step-3" class="level-btn locked" onclick="openStep(3)">
+                <span>PASUL 3 🔒</span>
+                <small id="status-step-3">Hacking Task</small>
+            </div>
+            <div id="btn-step-4" class="level-btn locked" onclick="openStep(4)">
+                <span>PASUL 4 🔒</span>
+                <small id="status-step-4">Finalizare</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- PASUL 1 -->
+    <div id="step1-screen" class="card-container">
+        <h1>Pasul 1: Confirmare Locație</h1>
+        <h2>Trimite o poză din locația semnalată mai jos pe mail-ul stabilit de coordonator</h2>
+        <div class="image-box">
+            <img src="image.png" alt="Locatie Semnalata (image.png)">
+        </div>
+        <button class="btn-complete" onclick="completeStep(1)">Marchează ca Trimis & Deblochează Pasul 2</button>
+        <button class="nav-back" onclick="showDashboard()">Înapoi la Meniu</button>
+    </div>
+
+    <!-- PASUL 2 -->
+    <div id="step2-screen" class="card-container">
+        <h1>Pasul 2: Decodifică Mesajul</h1>
+        <h2>Avem o instrucțiune secretă codificată pentru tine:</h2>
+        <div class="hex-container">
+            53454c464945204355204f204741494e412c204e5520434f4e5445415a412053554220434520464f524d412045535445204741494e4121
+        </div>
+        <input type="text" id="hex-solution" placeholder="Introdu textul decodificat aici...">
+        <p id="hex-error" style="color: #db536c; font-family: sans-serif; font-size: 12px; display: none;">Text incorect! Mai încearcă </p>
+        <button class="btn-complete" onclick="verifyStep2()">Verifică & Deblochează Pasul 3</button>
+        <button class="nav-back" onclick="showDashboard()">Înapoi la Meniu</button>
+    </div>
+
+    <!-- PASUL 3: MINIGAME -->
+    <div id="step3-screen" class="card-container">
+        <h1>Press those buttons as fast as you can</h1>
+        <h2 id="statusText">Hacking...</h2>
+        <div id="codeWrapper" class="elementbg"></div>
+        <div id="timerWrapper">
+            <div>
+                <input type="range" min="0" max="5000" value="5000" id="timer" disabled/>
+            </div>
+            <p id="timeLeft" class="elementbg"><span id="timeLeftVal">5</span> sec left</p>
+        </div>
+        <button onClick="reset()">Reset</button> 
+
+        <!-- PROMPT CARE APARE LA SUCCESS -->
+        <div id="successPrompt" class="prompt-box">
+            <p style="margin: 0 0 10px 0;">Ești rugat să aduci 15 bucăți de metamfetamină gata de livrat la coordonatele:<br>
+            <strong>X: -1815.275 | Y: -1235.366</strong></p>
+            <button class="btn-complete" onclick="completeStep(3)">Avansează la Pasul 4</button>
+        </div>
+
+        <button class="nav-back" onclick="showDashboard()">Înapoi la Meniu</button>
+    </div>
+
+    <!-- PASUL 4 -->
+    <div id="step4-screen" class="card-container">
+        <h1>Pasul 4: Pregătire Fonduri</h1>
+        <h2 style="color: #fff; line-height: 1.6;">
+            Pregătește <strong>200k împachetați</strong>.<br> 
+            Ești rugat să îi pregătești, apoi să îți contactezi coordonatorul pe stația stabilită!
+        </h2>
+        <button class="btn-complete" onclick="completeStep(4)">Am pregătit totul (Finalizează Misiunea)</button>
+        <button class="nav-back" onclick="showDashboard()">Înapoi la Meniu</button>
+    </div>
+
+    <script>
+        // PROGRES SCRIPT (1 = doar pasul 1 deblocat)
+        let currentUnlockedStep = 1;
+
+        // AUTH SYSTEM
+        function login() {
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            
+            if (user === 'Participant15' && pass === 'NCR') {
+                document.getElementById('login-screen').classList.remove('active');
+                document.getElementById('dashboard-screen').classList.add('active');
+                updateDashboardUI();
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        }
+
+        function updateDashboardUI() {
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById(`btn-step-${i}`);
+                if (i <= currentUnlockedStep) {
+                    btn.className = "level-btn unlocked";
+                    btn.querySelector('span').innerText = `PASUL ${i}`;
+                } else {
+                    btn.className = "level-btn locked";
+                    btn.querySelector('span').innerText = `PASUL ${i} 🔒`;
+                }
+            }
+        }
+
+        function showDashboard() {
+            const screens = document.querySelectorAll('.card-container');
+            screens.forEach(s => s.classList.remove('active'));
+            document.getElementById('dashboard-screen').classList.add('active');
+            updateDashboardUI();
+        }
+
+        function openStep(stepNumber) {
+            // Permite deschiderea doar dacă pasul este deblocat
+            if (stepNumber > currentUnlockedStep) {
+                return;
+            }
+
+            const screens = document.querySelectorAll('.card-container');
+            screens.forEach(s => s.classList.remove('active'));
+            
+            document.getElementById(`step${stepNumber}-screen`).classList.add('active');
+            if(stepNumber === 3) {
+                reset();
+            }
+        }
+
+        function completeStep(stepNumber) {
+            if (stepNumber >= currentUnlockedStep) {
+                currentUnlockedStep = stepNumber + 1;
+            }
+            showDashboard();
+        }
+
+        // VERIFICARE PASUL 2 (HEX DECODED)
+        function verifyStep2() {
+            const input = document.getElementById('hex-solution').value.trim().toUpperCase();
+            // Acceptăm răspunsul decodificat (flexibil cu spatierea sau semne de punctuație)
+            if (input.includes("SELFIE CU O GAINA")) {
+                document.getElementById('hex-error').style.display = 'none';
+                completeStep(2);
+            } else {
+                document.getElementById('hex-error').style.display = 'block';
+            }
+        }
+
+        // MINIGAME SCRIPT INTEGRAT
+        const characters = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z','0','1','2','3','4','5','6','7','8','9'];
+        let randomSolution = [];
+        let started = false;
+        let success = false;
+        let failed = false;
+
+        const codeWrapper = document.getElementById('codeWrapper');
+        let characterNodes = [];
+        let currentCharacter = 0;
+        const statusText = document.getElementById('statusText');
+        const timer = document.getElementById('timer');
+        const timeLeftVal = document.getElementById('timeLeftVal');
+        const successPrompt = document.getElementById('successPrompt');
+
+        const addElement = (character) => {
+            let div = document.createElement('div');
+            div.classList.add('codeCharacter');
+            let text = document.createTextNode(character);
+            div.appendChild(text);
+            codeWrapper.appendChild(div);
+        }
+
+        const reset = () => {
+            codeWrapper.innerHTML = '';
+            randomSolution = [];
+            
+            for (let i = 0; i < 14; i++) {
+                const randomInt = Math.floor(Math.random() * characters.length);
+                const randomCharacter = characters[randomInt];
+                randomSolution.push(randomCharacter);
+                addElement(randomCharacter);
+            }
+
+            started = false;
+            failed = false;
+            success = false;
+            timer.value = 50000
+            timeLeftVal.innerHTML = 5;
+            characterNodes = codeWrapper.childNodes;
+            statusText.innerHTML = 'Hacking...';
+            statusText.className = '';
+            successPrompt.style.display = 'none';
+        }
+
+        const checkKey = (key) => {
+            if (!started) {
+                started = true;
+                currentCharacter = 0;
+                startTimer(true);
+            }
+            
+            const current = characterNodes[currentCharacter];
+            
+            if (key.toUpperCase() === current.innerText) {
+                current.classList.add('correct');
+                currentCharacter++;
+            
+                if (currentCharacter === characterNodes.length) {
+                    handleSuccess();
+                    return;
+                }
+                return;
+            }
+            
+            handleFailure(current);
+        }
+
+        const handleSuccess = () => {
+            statusText.innerHTML = 'Success';
+            statusText.classList.add('successText');
+            success = true;
+            startTimer(false);
+            // PROMPT DUPĂ FINALIZAREA MINIGAME-ULUI
+            successPrompt.style.display = 'block';
+        }
+
+        const handleFailure = (current) => {
+            if (!!current) {
+                current.classList.add('incorrect');
+                startTimer(false);	
+            }
+            statusText.innerHTML = 'Failed';
+            statusText.classList.add('failedText');
+            failed = true;
+        }
+
+        window.addEventListener('keyup', e => {
+            // Verificăm dacă suntem la pasul 3 activ
+            if(!document.getElementById('step3-screen').classList.contains('active')) return;
+
+            if (!started && (e.key == " " || e.code == "Space" || e.keyCode == 32)) {
+                reset();
+                return;
+            }
+            if (!failed && !success) {
+                checkKey(e.key);
+            }
+        })
+
+        let timerInterval;
+
+        const startTimer = (shouldStart) => {
+            if (shouldStart) {
+                timerInterval = setInterval(updateTimer, 100);
+                return;
+            }
+            clearInterval(timerInterval);
+        }
+
+        const updateTimer = () => {
+            if(timer.value <= 0) {
+                timeLeftVal.innerHTML = 0;
+                handleFailure();
+                clearInterval(timerInterval);
+                return;
+            }
+            if (timer.value.toString().length === 4) {
+                timeLeftVal.innerHTML = parseInt(timer.value.toString()[0]) + 1;
+            }
+            
+            if (timer.value.toString().length === 3) {
+                timeLeftVal.innerHTML = 1;
+            }
+
+            timer.value -= 100;
+        }
+    </script>
+</body>
+</html>
